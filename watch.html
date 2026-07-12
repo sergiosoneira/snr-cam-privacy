@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Emisión SNR Cam</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #090e14; color: #e8eef5; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: 100%; max-width: 520px; }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 0; }
+    p { color: #b9c8de; }
+    .status { margin: 24px 0; padding: 16px; background: #121b27; border: 1px solid #243246; border-radius: 8px; }
+    .actions { display: grid; gap: 12px; }
+    a { display: block; padding: 14px 18px; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 700; }
+    .primary { background: #19d99d; color: #07110d; }
+    .secondary { border: 1px solid #52657d; color: #e8eef5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SNR Cam</h1>
+    <p id="intro">Has recibido una invitación para ver una emisión.</p>
+    <div class="status" id="status">Comprobando invitación…</div>
+    <div class="actions hidden" id="actions">
+      <a class="primary" id="app">Abrir en SNR Cam</a>
+      <a class="secondary" id="external">Abrir emisión</a>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const status = document.getElementById('status');
+      const actions = document.getElementById('actions');
+      const app = document.getElementById('app');
+      const external = document.getElementById('external');
+      const privateHost = host => {
+        if (host === 'localhost' || host.endsWith('.local') || host.includes(':')) return true;
+        const p = host.split('.').map(Number);
+        return p.length === 4 && p.every(n => Number.isInteger(n) && n >= 0 && n <= 255) &&
+          (p[0] === 10 || p[0] === 127 || (p[0] === 192 && p[1] === 168) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31));
+      };
+      const render = () => {
+        actions.classList.add('hidden');
+        app.removeAttribute('href');
+        external.removeAttribute('href');
+        try {
+          const raw = location.hash.slice(1);
+          const data = new URLSearchParams(raw);
+          const mode = data.get('m');
+          const stream = data.get('u');
+          const pin = data.get('p') || '';
+          if (data.get('v') !== '1' || !['local', 'web'].includes(mode) || !stream) throw new Error();
+          const parsed = new URL(stream);
+          if (mode === 'web') {
+            if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.trycloudflare.com') || !/^\d{6}$/.test(pin)) throw new Error();
+            parsed.searchParams.set('pin', pin);
+            external.href = parsed.toString();
+            external.textContent = 'Abrir en el navegador';
+            status.textContent = 'Emisión Web disponible desde cualquier conexión.';
+          } else {
+            if (parsed.protocol !== 'rtsp:' || parsed.port !== '8554' || !privateHost(parsed.hostname) ||
+                decodeURIComponent(parsed.username) !== 'snrcam' || !/^\d{6}$/.test(decodeURIComponent(parsed.password))) throw new Error();
+            external.href = stream;
+            external.textContent = 'Abrir con VLC u otro reproductor RTSP';
+            status.textContent = 'Emisión Local: conecta el dispositivo a la misma red WiFi que el emisor.';
+          }
+          app.href = `snrcam://watch#${raw}`;
+          actions.classList.remove('hidden');
+        } catch (_) {
+          status.textContent = 'La invitación no es válida o está incompleta.';
+        }
+      };
+      window.addEventListener('hashchange', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
+
