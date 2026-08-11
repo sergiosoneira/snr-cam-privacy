@@ -29,7 +29,7 @@
   <p><a href="./">Política de privacidad</a></p>
   <script type="module">
     import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-    import {getAuth, GoogleAuthProvider, signInWithPopup} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+    import {getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
     import {initializeAppCheck, ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app-check.js";
     import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-functions.js";
 
@@ -49,14 +49,24 @@
       });
       const auth = getAuth(app);
       const functions = getFunctions(app, "europe-west1");
-      signIn.addEventListener("click", async () => {
-        status.textContent = "Autenticando…";
-        try {
-          const result = await signInWithPopup(auth, new GoogleAuthProvider());
-          account.textContent = result.user.email || "Cuenta autenticada";
+      onAuthStateChanged(auth, user => {
+        if (user) {
+          account.textContent = user.email || "Cuenta autenticada";
           signIn.hidden = true;
           remove.hidden = false;
           status.textContent = "Cuenta verificada. La eliminación no se puede deshacer.";
+        } else {
+          account.textContent = "";
+          signIn.hidden = false;
+          remove.hidden = true;
+          if (status.textContent === "Comprobando la sesión…") status.textContent = "";
+        }
+      });
+      status.textContent = "Comprobando la sesión…";
+      signIn.addEventListener("click", async () => {
+        status.textContent = "Autenticando…";
+        try {
+          await signInWithRedirect(auth, new GoogleAuthProvider());
         } catch (error) {
           status.textContent = "No se pudo iniciar sesión: " + error.message;
         }
