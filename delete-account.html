@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eliminar cuenta social - SNR Cam</title>
+  <style>
+    body { max-width: 680px; margin: 40px auto; padding: 0 20px; font: 16px/1.55 system-ui,sans-serif; color: #172033; }
+    button { border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; cursor: pointer; }
+    #sign-in { background: #1769e0; color: white; }
+    #delete { background: #b3261e; color: white; }
+    #delete[disabled], button[disabled] { opacity: .55; cursor: default; }
+    .card { border: 1px solid #d4d9e2; border-radius: 14px; padding: 20px; }
+    #status { min-height: 1.6em; }
+  </style>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <h1>Eliminar la cuenta social de SNR Cam</h1>
+  <p>SNR Cam no exige una cuenta para emitir o usar cámaras locales. Esta página elimina únicamente la cuenta opcional de Amigos de SNR Cam y sus datos asociados.</p>
+  <div class="card">
+    <p>Inicia sesión con la misma cuenta de Google que utilizaste en SNR Cam. Después podrás eliminar permanentemente el perfil social, amistades, solicitudes, dispositivos e invitaciones.</p>
+    <button id="sign-in">Continuar con Google</button>
+    <button id="delete" hidden>Eliminar definitivamente</button>
+    <p id="account"></p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+  <p>Las cámaras, contraseñas, grabaciones y capturas que permanecen en tus dispositivos no se eliminan desde esta página.</p>
+  <p><a href="./">Política de privacidad</a></p>
+  <script type="module">
+    import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+    import {getAuth, GoogleAuthProvider, signInWithPopup} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+    import {initializeAppCheck, ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app-check.js";
+    import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-functions.js";
+
+    const config = window.SNR_FIREBASE_CONFIG;
+    const status = document.querySelector("#status");
+    const signIn = document.querySelector("#sign-in");
+    const remove = document.querySelector("#delete");
+    const account = document.querySelector("#account");
+    if (!config || Object.values(config).some(value => !value || String(value).includes("REPLACE_ME"))) {
+      status.textContent = "El servicio de eliminación todavía no está configurado.";
+      signIn.disabled = true;
+    } else {
+      const app = initializeApp(config);
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(config.recaptchaSiteKey),
+        isTokenAutoRefreshEnabled: true
+      });
+      const auth = getAuth(app);
+      const functions = getFunctions(app, "europe-west1");
+      signIn.addEventListener("click", async () => {
+        status.textContent = "Autenticando…";
+        try {
+          const result = await signInWithPopup(auth, new GoogleAuthProvider());
+          account.textContent = result.user.email || "Cuenta autenticada";
+          signIn.hidden = true;
+          remove.hidden = false;
+          status.textContent = "Cuenta verificada. La eliminación no se puede deshacer.";
+        } catch (error) {
+          status.textContent = "No se pudo iniciar sesión: " + error.message;
+        }
+      });
+      remove.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar definitivamente la cuenta social de SNR Cam?")) return;
+        remove.disabled = true;
+        status.textContent = "Eliminando cuenta y datos…";
+        try {
+          const socialApi = httpsCallable(functions, "socialApi", {limitedUseAppCheckTokens: true});
+          await socialApi({action: "DELETE_ACCOUNT", requestId: crypto.randomUUID(), payload: {}});
+          account.textContent = "";
+          remove.hidden = true;
+          status.textContent = "La cuenta social y sus datos se han eliminado.";
+        } catch (error) {
+          remove.disabled = false;
+          status.textContent = "No se pudo eliminar la cuenta: " + error.message;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

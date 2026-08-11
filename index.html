@@ -10,20 +10,28 @@
   </style>
 </head>
 <body>
-  <h1>Politica de privacidad de SNR Cam</h1>
-  <p>Ultima actualizacion: 7 de junio de 2026.</p>
-  <p>SNR Cam no requiere cuenta propia y muestra publicidad mediante Google AdMob.</p>
-  <h2>Camara y microfono</h2>
-  <p>La app accede a la camara y al microfono solamente despues de que el usuario pulse Iniciar y conceda los permisos de Android.</p>
-  <p>En modo Local, el contenido se sirve desde el telefono a la red local. En modo Web, el video, el audio y metadatos tecnicos de conexion se transmiten temporalmente mediante Cloudflare Quick Tunnel. Cada emision Web se protege con una URL temporal y un PIN.</p>
+  <h1>Política de privacidad de SNR Cam</h1>
+  <p>Última actualización: 11 de agosto de 2026.</p>
+  <p>La cuenta de Google es opcional y se utiliza solamente para Amigos de SNR Cam. El resto de la aplicación funciona sin cuenta. SNR Cam muestra publicidad mediante Google AdMob.</p>
+  <h2>Cámara y micrófono</h2>
+  <p>La app accede a la cámara y al micrófono solamente después de que el usuario pulse Iniciar y conceda los permisos de Android.</p>
+  <p>En modo Local, el contenido se sirve desde el teléfono a la red local. En modo Web, el vídeo, el audio y metadatos técnicos de conexión se transmiten temporalmente mediante Cloudflare Quick Tunnel. Cada emisión Web se protege con una URL temporal y un PIN.</p>
+  <h2>Cámaras RTSP y red local</h2>
+  <p>La biblioteca de cámaras se guarda exclusivamente en el dispositivo. Los perfiles pueden contener direcciones RTSP o RTSPS, puerto ONVIF y credenciales. Las contraseñas se cifran mediante Android Keystore antes de guardarse.</p>
+  <p>La búsqueda de cámaras examina la red local solo cuando el usuario la inicia. La reproducción y el control de movimiento ONVIF conectan directamente con la cámara seleccionada. Las credenciales ONVIF se protegen dentro de cada petición mediante WS-Security, aunque algunas cámaras transportan ONVIF por HTTP dentro de la red local. SNR Cam no envía perfiles, credenciales, órdenes ONVIF ni contenido RTSP a servidores propios. En Android 17 o posterior se solicita acceso a la red local antes de emitir, buscar o abrir dispositivos LAN.</p>
+  <p>Las invitaciones compartidas por otras apps usan una página estática de GitHub Pages. La dirección de la emisión, el PIN y las credenciales temporales aparecen después del símbolo # y no se envían al servidor de GitHub. Las credenciales Local se regeneran con cada emisión.</p>
+  <h2>Cuenta Google, amigos e invitaciones privadas</h2>
+  <p>Al activar Amigos de SNR Cam, Google Firebase procesa el identificador de cuenta, nombre y correo verificado; amistades y solicitudes; identificadores de instalación y mensajería; e invitaciones privadas. El selector de contactos de Android entrega solamente el correo elegido; SNR Cam no solicita acceso a toda la agenda.</p>
+  <p>Una invitación privada contiene temporalmente el modo, la dirección y el token de acceso. Caduca en 24 horas. Firebase no recibe ni almacena el vídeo o el audio. La notificación contiene solamente un identificador y el nombre del emisor; la credencial se descarga después de autenticar al destinatario.</p>
   <h2>Grabaciones</h2>
-  <p>Las grabaciones MP4 nuevas permanecen en Peliculas/SNR Cam dentro del dispositivo. SNR Cam no las sube ni las elimina automaticamente.</p>
+  <p>Las grabaciones de emisiones propias y de cámaras RTSP permanecen en Películas/SNR Cam dentro del dispositivo. Las cámaras RTSP conservan el formato del flujo original, por lo que el contenedor puede variar. SNR Cam no las sube ni las elimina automáticamente.</p>
   <h2>Publicidad</h2>
-  <p>SNR Cam utiliza Google AdMob para mostrar anuncios dentro de la aplicacion y Google User Messaging Platform para solicitar o gestionar el consentimiento cuando sea necesario.</p>
-  <p>Google Mobile Ads SDK puede recopilar y compartir automaticamente la direccion IP, interacciones con la aplicacion, informacion de diagnostico e identificadores del dispositivo o de la cuenta para publicidad, analitica y prevencion del fraude. Las opciones de anuncios pueden revisarse desde la pantalla Privacidad.</p>
+  <p>SNR Cam utiliza Google AdMob en las pantallas principales Emitir, Cámaras y Buscar, pero no en el editor, reproductor ni pantalla completa. Google User Messaging Platform gestiona el consentimiento cuando sea necesario.</p>
+  <p>Google Mobile Ads SDK puede recopilar y compartir automáticamente la dirección IP, interacciones con la aplicación, información de diagnóstico e identificadores del dispositivo o de la cuenta para publicidad, analítica y prevención del fraude. Las opciones de anuncios pueden revisarse desde la pantalla Privacidad.</p>
   <h2>Datos y terceros</h2>
-  <p>SNR Cam no vende datos ni conserva video o audio en servidores propios. Consulta las politicas de privacidad de <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> y <a href="https://policies.google.com/privacy">Google</a>.</p>
+  <p>SNR Cam no vende datos ni conserva vídeo o audio en Firebase. Consulta las políticas de privacidad de <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://firebase.google.com/support/privacy">Firebase</a> y <a href="https://policies.google.com/privacy">Google</a>.</p>
   <h2>Control y contacto</h2>
-  <p>Detener la emision desde la app o la notificacion cierra camara, microfono, servidor y tunel.</p>
+  <p>Detener la emisión desde la app o la notificación cierra cámara, micrófono, servidor y túnel. Las grabaciones pueden eliminarse desde la sección Grabaciones de SNR Cam o desde la aplicación de galería o archivos del dispositivo.</p>
+  <p>La pantalla Amigos permite eliminar definitivamente la cuenta social y sus datos sin borrar cámaras ni grabaciones locales. También puede hacerse desde la <a href="delete-account.html">página de eliminación de cuenta</a>.</p>
 </body>
 </html>
